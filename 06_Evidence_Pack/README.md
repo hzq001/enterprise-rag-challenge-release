@@ -7,7 +7,7 @@
 - **Evidence snapshot:** 2026-12-28
 - **Submission status:** Not submitted. The official submission form is saved separately; do not submit until the runnable release and exact form fields are verified.
 
-This pack distinguishes repository evidence from work that still needs to be captured. Existing scores below are reported by the repository artifacts and were not rerun during this documentation commit.
+This pack distinguishes repository evidence from work that still needs to be captured. Existing scores below are reported by repository artifacts; the clean-clone grader result is recorded separately below.
 
 ## Lifecycle evidence
 
@@ -33,6 +33,19 @@ The repository records:
 - The repository explicitly records six remaining round2 misses and the reasons, rather than presenting the result as perfect.
 
 These are repository-recorded results. A future submission should link the exact result files and, if required by the organizer, attach a fresh run log.
+
+### Clean-clone verification
+
+On 2026-12-28, the public repository was cloned into a fresh OpenAI-managed cloud workspace and the documented round2 grader was run against the checked-in question set, key, and submission:
+
+- 100 questions / 100 submission rows / 100 key rows.
+- Boolean 48/48, name 17/17, names 15/15, number 71/75.
+- **Observed total: 151/155 = 97.42%.**
+- Remaining misses were Q26 (Elixir, expected 39.3, submitted N/A) and Q27 (Kiniksa, expected 112.0, submitted N/A).
+
+Full command and boundary notes: [2026-12-28 clean-clone verification](2026-12-28-clean-clone-verification.md).
+
+This is a clean-clone grader verification of the checked-in release, not a fresh vision-model run over the PDF corpus.
 
 ## Model and tool evidence
 
@@ -71,10 +84,11 @@ The PDF corpus and large visual-index cache are intentionally not bundled in thi
 - [x] Evidence Pack present on the default branch.
 - [x] Existing validation results linked to repository files.
 - [ ] Exact Codex run log completed with model and reasoning-effort details.
-- [ ] Runnable release externally verified from a clean environment.
+- [x] Clean-clone grader verification recorded.
+- [ ] Full VLM workflow externally verified from a clean environment.
 - [ ] Live URL verified, if the form requires one.
 - [ ] Official Google submission form completed.
 
 ## Honesty boundary
 
-Do not describe the project as deployed, live, or independently rerun unless the corresponding check has been performed. Do not submit the form until the unchecked items are resolved or the organizer confirms that the existing public repository and documented commands are sufficient.
+Do not describe the project as deployed, live, or independently rerun beyond the exact clean-clone grader scope recorded above. Do not submit the form until the unchecked items are resolved or the organizer confirms that the existing public repository and documented commands are sufficient.
