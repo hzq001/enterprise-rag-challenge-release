@@ -37,3 +37,7 @@ The grader reported two remaining misses:
 ## Boundary
 
 This verifies the public repository, the added Evidence Pack, the grader, the test data, and the existing submission from a clean clone. It is **not** a fresh vision-model run over the PDF corpus, and it does not verify a live URL or external deployment.
+
+## Provenance clarification — 2026-12-31
+
+The saved submission at the clean-clone HEAD matches blob `5362d3d4c43a3166f61841fea76495113fa663af` from [August 31 `1fbfa2c`](https://github.com/hzq001/enterprise-rag-challenge-release/commit/1fbfa2c2e919c95fc498a1fe002705b40c1e3edd). Earlier [August 31 `929e180`](https://github.com/hzq001/enterprise-rag-challenge-release/commit/929e180fe7bd8fa976fcfdef67552fca121ed20b) produces 143/155 using the local answer-value checker. Both historical totals were reproduced by independently implementing the local comparisons on December 31. This does not verify any new model generation, citation accuracy, or a leaderboard score. The upstream ranking includes reference scoring, whereas the local grader scores only answer values. See [the score provenance table](README.md#existing-validation-evidence--offline-replay-of-saved-answers).
