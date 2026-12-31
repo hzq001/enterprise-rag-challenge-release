@@ -72,31 +72,11 @@
 >
 >  的 date 字段是 "报告日期"，而问题可能问的是不同财年 —— 这是 round1 最大的陷阱来源。
 
-## 3. 计分机制（来自 `rank.py`）
+## 3. 计分机制：区分本地答案值评分与官方榜单
 
-评分采用 Math Kangaroo 风格：
+本仓库 `04_评分/grade.py` 对答案值进行加权评分：含 N/A 的题权重 1，其余权重 2；数值容差、布尔、名称及多名称匹配见下文。若有多个有效答案，取最高匹配分。百分比为本地得分除以本地满分。
 
-
-
-* **问题分类**：按 `answers.json` 中 "有效答案集合是否包含 N/A" 区分两类 ——
-
-
-  * **N/A 类**（答案可为 N/A）：满分 **1 分**；
-
-  * **检索类**（必须给出具体值）：满分 **2 分**。
-
-* **答案匹配规则**（按 schema）：
-
-
-  * `number`：与真值误差 **<1% 得全分（× 满分），<10% 得半分（×0.5）**；
-
-  * `name`：字符串**精确匹配**（大小写敏感）得全分；
-
-  * `boolean`：二值精确匹配得全分。
-
-* 若真值有多个有效答案（如 `["N/A", 值]`），取参赛者得分最高者。
-
-* 最终得分 = `100 × 实际得分 / 满分`。
+[上游 Round 2 官方 rank.py](https://github.com/trustbit/enterprise-rag-challenge/blob/a4abdb9478c7c1021a916006d56605cc94bd4dde/rank.py#L145-L195) 另有引用评分，并将答案值分与引用分的二分之一相加。部分比较器细节亦不同。因此本地得分**不能直接与官方榜单比较**，也不是官方排名。
 
 ---
 
@@ -129,10 +109,10 @@ enterprise-rag-challenge-release/
 │   │                               每轮：题集 / 答案键 / 模板 / 被测方提交
 │   │                               / 被测方答题报告 / 交叉检查报告 [/ 答案键证据]
 ├── 04_评分/
-│   ├── grade.py                   官方 rank.py 同口径评分器（任意轮次通用）
-│   └── r2_grade.py                round2 官方口径镜像评分器（历史用途）
+│   ├── grade.py                   本地答案值加权评分器（任意轮次通用）
+│   └── r2_grade.py                round2 本地历史评分器
 ├── 05_结果/
-│   ├── round2官方数据集验证.md      round2 官方 100 题验证（92.26%，超榜首 78.8%）
+│   ├── round2官方数据集验证.md      round2 官方题集的历史本地答案值验证（92.26%）
 │   └── 三轮验证结果.md             round3/4/5 成绩、趋势与结论
 ├── README.md                      本文件
 └── LICENSE.md
@@ -195,14 +175,14 @@ ans  = read_vision(pdf, page0, "读出该页员工总数原文")      # 3) 看�
 verify_answer(answer, [(page0 + 1, ans)])                 # 4) 契约+证据核验后收敛
 ```
 
-**评分（官方口径）**
+**评分（本地答案值离线复算，无引用评分）**
 
 ```bash
 cd 04_评分
 python grade.py --questions ../03_测试集/round2/round2_questions.json \
                 --key       ../03_测试集/round2/round2_answers_key.json \
                 --submission ../03_测试集/round2/round2_被测方提交.json
-# → round2 被测方（官方数据集）：143.00/155 = 92.26%
+# → 当前保存的 round2 提交：151.00/155 = 97.42%（本地答案值评分）
 
 python grade.py --questions ../03_测试集/round5/round5_questions.json \
                 --key       ../03_测试集/round5/round5_answers_key.json \
@@ -210,7 +190,7 @@ python grade.py --questions ../03_测试集/round5/round5_questions.json \
 # → round5 被测方：54.00/63 = 85.71%
 ```
 
-**评分口径**（与官方 `rank.py` 逐行核对过）：
+**本地 `grade.py` 答案值评分口径**（非完整官方 `rank.py` 评分）：
 
 | 类型 | 规则 |
 |---|---|
@@ -235,18 +215,18 @@ python grade.py --questions ../03_测试集/round5/round5_questions.json \
 
 ## 四、验证结果
 
-### 4.1 官方 round2 数据集（100 题，最硬核验证）
+### 4.1 官方 round2 题集（100 题）：历史答案的本地离线复算
 
-另一 AI 用人式读文档方案重做官方 round2 全部 100 题（该数据集为官方出题、官方答案键，无人为设计）：
+下列两次结果均使用已保存的提交与本地答案值评分器，不含官方引用评分。
 
-| 指标 | 结果 |
-|---|---|
-| 最终得分（官方严格口径） | **143.0/155 = 92.26%**（官方榜首 78.8%） |
-| 宽松口径（格式/单位/口径差异放行） | 155/155 = 100% |
-| 分题型 | boolean 42/48 · name 17/17 · names 15/15 · number 69/75 |
-| 评分进程 | 54.55% → 68.39% → 71.61% → **92.26%**（3 轮整改：题面匹配 → 单位口径 → boolean 口径） |
+| 固定提交快照 | 本地得分 | 分题型 |
+|---|---|---|
+| [2026-08-31 `929e180`](https://github.com/hzq001/enterprise-rag-challenge-release/commit/929e180fe7bd8fa976fcfdef67552fca121ed20b) | 143/155 = 92.26% | boolean 42/48 · name 17/17 · names 15/15 · number 69/75 |
+| [2026-08-31 `1fbfa2c`](https://github.com/hzq001/enterprise-rag-challenge-release/commit/1fbfa2c2e919c95fc498a1fe002705b40c1e3edd) | **151/155 = 97.42%** | boolean 48/48 · name 17/17 · names 15/15 · number 71/75 |
 
-关键教训：题面必须逐字匹配官方；官方 boolean 口径="年报是否提及"；names 用逗号分隔；number 注意原始值/期末/单期口径。详见 `05_结果/round2官方数据集验证.md`。
+后一个快照与 2026-12-28 干净克隆复算的答案文件相同。8 分差异来自四道题答案值修改（Q39 数值、Q52/Q78/Q83 布尔值，各 2 分）；不能归为 12 月新模型运行的改进。当前保存的引用为 124 个标签/页码数组，未验证为上游要求的 PDF SHA-1 与零起始物理页对象，不能据此声明官方榜单得分或引用命中率。详见 [Evidence Pack](06_Evidence_Pack/README.md) 与[干净克隆验证](06_Evidence_Pack/2026-12-28-clean-clone-verification.md)。
+
+历史经验见 `05_结果/round2官方数据集验证.md`；该文件描述此前快照，榜单比较不采用。
 
 ### 4.2 自制仿考三轮（round3/4/5，各 33 题）
 
